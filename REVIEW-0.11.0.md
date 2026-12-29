@@ -25,3 +25,15 @@ WebScan innehåller fortfarande flera mbstring-anrop och dess aktiveringskod kr�
 ## GitHub
 
 Vid senaste verifierade kontroll innehöll repot inte pluginets fullständiga källkod. En grön syntax-workflow i det repo:t kan därför inte användas som bevis för att hela pluginet fungerar.
+
+## 0.11.7 – multisite uninstall review
+
+A local 0.11.7 package review found that LovAI's uninstall routine checked only site-active plugins before invoking the bundled WebScan uninstall routine. On multisite, this could miss a network-activated standalone WebScan plugin. The check now also includes `active_sitewide_plugins`.
+
+Local verification on the 0.11.7 package:
+- 40 PHP files passed `php -l`.
+- 3 JavaScript files passed `node --check`.
+- A focused PHP stub test confirmed the network-active WebScan guard skips the bundled uninstall routine.
+- ZIP integrity check passed.
+
+This remains static/local testing, not a live WordPress multisite integration test. The complete plugin source is still not present in this GitHub repository, so the repository's Actions workflow does not validate this ZIP.
