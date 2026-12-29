@@ -11,8 +11,26 @@ permissions:
   contents: read
 
 jobs:
+  plugin-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require LovAI plugin source
+        run: |
+          set -euo pipefail
+          test -f lovai/lovai.php || {
+            echo "::error::LovAI source is missing. Expected lovai/lovai.php in the repository."
+            exit 1
+          }
+          grep -q '^ \\* Plugin Name: LovAI' lovai/lovai.php || {
+            echo "::error::The expected LovAI plugin header was not found."
+            exit 1
+          }
+          echo "LovAI plugin source found."
+
   php-lint:
     runs-on: ubuntu-latest
+    needs: plugin-source
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -20,10 +38,12 @@ jobs:
           php-version: '8.2'
       - name: PHP syntax
         run: |
-          set -e
-          find . -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+          set -euo pipefail
+          find lovai -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
 
   js-check:
+    runs-on: ubuntu-latest
+    needs: plugin-source
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,5 +52,5 @@ jobs:
           node-version: '20'
       - name: JavaScript syntax
         run: |
-          set -e
-          find . -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+          set -euo pipefail
+          find lovai -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
