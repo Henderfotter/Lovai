@@ -22,7 +22,7 @@ jobs:
             echo "::error::LovAI source is missing. Expected lovai/lovai.php in the repository."
             exit 1
           }
-          grep -q '^ \\* Plugin Name: LovAI' lovai/lovai.php || {
+          grep -q 'Plugin Name: LovAI' lovai/lovai.php || {
             echo "::error::The expected LovAI plugin header was not found."
             exit 1
           }
@@ -44,7 +44,6 @@ jobs:
   js-check:
     runs-on: ubuntu-latest
     needs: plugin-source
-    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
